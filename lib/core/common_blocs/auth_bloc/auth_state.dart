@@ -1,43 +1,51 @@
-part of 'auth_bloc.dart';
-
-@immutable
-abstract class AuthState extends Equatable {
+abstract class AuthState {
   const AuthState();
-
-  @override
-  List<Object?> get props => [];
 }
-
 class AuthInitial extends AuthState {
   const AuthInitial();
 }
+class AuthOtpVerified extends AuthState {
+  final String accessToken;
+  final String refreshToken;
 
+  const AuthOtpVerified({
+    required this.accessToken,
+    required this.refreshToken,
+  });
+}
 class AuthLoading extends AuthState {
   const AuthLoading();
-}
-
-class AuthAuthenticated extends AuthState {
-  final UserModel user;
-  final String token;
-
-  const AuthAuthenticated({
-    required this.user,
-    required this.token,
-  });
-
-  @override
-  List<Object?> get props => [user, token];
 }
 
 class AuthUnauthenticated extends AuthState {
   const AuthUnauthenticated();
 }
 
+class AuthAuthenticated extends AuthState {
+  final dynamic user;
+  final String token;
+
+  const AuthAuthenticated({
+    required this.user,
+    required this.token,
+  });
+}
+
 class AuthError extends AuthState {
   final String message;
 
   const AuthError(this.message);
-
-  @override
-  List<Object?> get props => [message];
+}
+class SignupOtpSent extends AuthState{
+  final String email;
+  SignupOtpSent(this.email);
+}
+class LoginOtpSent extends AuthState{
+  final String email;
+  LoginOtpSent(this.email);
+}
+class AuthSuccess extends AuthState{
+  final String accessToken;
+  final String refreshToken;
+  AuthSuccess(this.accessToken,this.refreshToken);
 }

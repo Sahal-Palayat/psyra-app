@@ -9,7 +9,7 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authBloc = AuthBloc()..add(const AuthCheckStatus());
+    final authBloc = AuthBloc();
 
     return MultiBlocProvider(
       providers: [

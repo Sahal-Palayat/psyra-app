@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:psyra/core/common_blocs/auth_bloc/auth_bloc.dart';
+import 'package:psyra/core/common_blocs/auth_bloc/auth_state.dart'; 
 import 'package:psyra/core/navigation/navigation_routes.dart';
 import 'package:psyra/modules/dashboard/view/pages/dashboard_page.dart';
 import 'package:psyra/modules/login/controller/login_bloc/login_bloc.dart';
 import 'package:psyra/modules/login/view/pages/login_page.dart';
 import 'package:psyra/modules/signup/controller/signup_bloc/signup_bloc.dart';
 import 'package:psyra/modules/signup/view/pages/signup_page.dart';
+
 
 class AppRouter {
   static GoRouter createRouter(AuthBloc authBloc) {
@@ -16,7 +18,7 @@ class AppRouter {
       refreshListenable: _AuthNotifier(authBloc),
       redirect: (context, state) {
         final authState = authBloc.state;
-        final isLoggedIn = authState is AuthAuthenticated;
+        final isLoggedIn = authState is AuthAuthenticated || authState is AuthOtpVerified;
         final isGoingToLogin = state.matchedLocation == NavigationRoutes.login;
         final isGoingToSignup = state.matchedLocation == NavigationRoutes.signup;
         final isGoingToDashboard = state.matchedLocation == NavigationRoutes.dashboard;
@@ -38,14 +40,14 @@ class AppRouter {
           path: NavigationRoutes.login,
           builder: (context, state) => BlocProvider(
             create: (context) => LoginBloc(),
-            child: const LoginPage(),
+            child: LoginPage(),
           ),
         ),
         GoRoute(
           path: NavigationRoutes.signup,
           builder: (context, state) => BlocProvider(
             create: (context) => SignupBloc(),
-            child: const SignupPage(),
+            child:SignupPage(),
           ),
         ),
         GoRoute(
