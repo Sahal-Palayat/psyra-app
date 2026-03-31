@@ -56,7 +56,7 @@ class _SignupPageState extends State<SignupPage>{
             if (state is SignupOtpSent){
               setState(()=>otpPhase=true);
             }
-            if (state is AuthSuccess){
+            if (state is AuthAuthenticated){
               // To Do store token and navigate
             }
             if (state is AuthError){

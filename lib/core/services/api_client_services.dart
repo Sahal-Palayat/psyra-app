@@ -40,7 +40,7 @@ class APIClientServices {
           throw Exception('Request timeout. Please check your internet connection.');
         },
       );
-
+      final res = response;
       // Debug: Print response details
       print('🔵 Response Status Code: ${response.statusCode}');
       print('🔵 Response Body: ${response.body}');

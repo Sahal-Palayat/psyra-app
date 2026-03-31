@@ -4,9 +4,34 @@ import 'auth_event.dart';
 import 'auth_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../services/auth_services.dart';
+import '../../services/storage_service.dart';
+class AppStarted extends AuthEvent{}
+class LoginSuccess extends AuthEvent{
+  final String token;
+  LoginSuccess(this.token);
+}
+class LogoutRequested extends AuthEvent{}
 class AuthBloc extends Bloc<AuthEvent,AuthState>{
   final authService=AuthService();
-  AuthBloc():super(const AuthInitial()){
+  final StorageService storage;
+  AuthBloc(this.storage):super(const AuthInitial()){
+    on<AppStarted>((event,emit)async{
+      final token = await storage.getToken();
+      if (token!=null){
+        emit(AuthAuthenticated(accessToken: token,refreshToken:'',));
+      }
+      else{
+        emit(AuthUnauthenticated());
+      }
+    });
+    on<LoginSuccess>((event,emit)async{
+      await storage .saveToken(event.token);
+      emit(AuthAuthenticated(accessToken: event.token, refreshToken: ''));
+    });
+    on<LogoutRequested>((event,emit)async {
+      await storage .clearToken();
+      emit(AuthUnauthenticated());
+    });
     on<LoginSentOtpEvent>((event,emit)async{
       emit(const AuthLoading());
       try{
@@ -25,7 +50,7 @@ class AuthBloc extends Bloc<AuthEvent,AuthState>{
           email:event.email,
           otp:event.otp,
         );
-        emit(AuthOtpVerified(accessToken: res['accessToken'],refreshToken: res['refreshToken'],));
+        emit(AuthAuthenticated(accessToken: res['accessToken'],refreshToken: res['refreshToken'],));
       }catch(e){
         emit(AuthError(e.toString()));
       }
@@ -53,7 +78,7 @@ class AuthBloc extends Bloc<AuthEvent,AuthState>{
           otp: event.otp,
         );
 
-        emit(AuthOtpVerified(
+        emit(AuthAuthenticated(
           accessToken: res['accessToken'],
           refreshToken: res['refreshToken'],
         ));

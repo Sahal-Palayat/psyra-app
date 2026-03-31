@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 class AuthService{
-  final String baseUrl = "https://kochimetrocalc.me";
+  final String baseUrl = "http://localhost:3000";
   Future<void> sendSignupOtp({
     required String name,
     required String email,

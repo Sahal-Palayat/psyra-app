@@ -50,7 +50,7 @@ class _LoginPageState extends State<LoginPage>{
             if (state is LoginOtpSent){
               setState(()=>otpPhase=true);
             }
-            if (state is AuthSuccess){
+            if (state is AuthAuthenticated){
               // To Do store token and navigate
             }
             if (state is AuthError){

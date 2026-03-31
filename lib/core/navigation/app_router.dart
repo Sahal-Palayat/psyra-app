@@ -9,65 +9,47 @@ import 'package:psyra/modules/login/controller/login_bloc/login_bloc.dart';
 import 'package:psyra/modules/login/view/pages/login_page.dart';
 import 'package:psyra/modules/signup/controller/signup_bloc/signup_bloc.dart';
 import 'package:psyra/modules/signup/view/pages/signup_page.dart';
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 
+class GoRouterRefreshStream extends ChangeNotifier {
+  GoRouterRefreshStream(Stream<dynamic> stream) {
+    notifyListener = () => notifyListeners();
+    _subscription = stream.asBroadcastStream().listen((_) => notifyListener());
+  }
 
-class AppRouter {
-  static GoRouter createRouter(AuthBloc authBloc) {
-    final router = GoRouter(
-      initialLocation: NavigationRoutes.login,
-      refreshListenable: _AuthNotifier(authBloc),
-      redirect: (context, state) {
+  late final VoidCallback notifyListener;
+  late final StreamSubscription _subscription;
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+}
+GoRouter createRouter(AuthBloc authBloc){
+  return GoRouter(
+      refreshListenable: GoRouterRefreshStream(authBloc.stream),
+      redirect: (context,state){
         final authState = authBloc.state;
-        final isLoggedIn = authState is AuthAuthenticated || authState is AuthOtpVerified;
-        final isGoingToLogin = state.matchedLocation == NavigationRoutes.login;
-        final isGoingToSignup = state.matchedLocation == NavigationRoutes.signup;
-        final isGoingToDashboard = state.matchedLocation == NavigationRoutes.dashboard;
-
-        // If not logged in and trying to access dashboard, redirect to login
-        if (!isLoggedIn && isGoingToDashboard) {
-          return NavigationRoutes.login;
-        }
-
-        // If logged in and trying to access login/signup, redirect to dashboard
-        if (isLoggedIn && (isGoingToLogin || isGoingToSignup)) {
-          return NavigationRoutes.dashboard;
-        }
-
-        return null; // No redirect needed
+        final isLoggedin = authState is AuthAuthenticated;
+        final isLogginin = state.fullPath=='/login' || state.fullPath=='/signup';
+        if (!isLoggedin && !isLogginin)  return '/login';
+        if (isLoggedin && isLogginin) return '/dashboard';
+        return null;
       },
-      routes: [
+      routes:[
+        GoRoute(path: '/login',builder: (_,__)=>LoginPage()),
+        GoRoute(path: '/signup',builder: (_,__)=>SignupPage()),
         GoRoute(
-          path: NavigationRoutes.login,
-          builder: (context, state) => BlocProvider(
-            create: (context) => LoginBloc(),
-            child: LoginPage(),
+            path: '/dashboard',
+            builder: (context, state) {
+              final username = state.extra as String? ?? "User";
+              return DashboardPage(username: username);
+            },
           ),
-        ),
-        GoRoute(
-          path: NavigationRoutes.signup,
-          builder: (context, state) => BlocProvider(
-            create: (context) => SignupBloc(),
-            child:SignupPage(),
-          ),
-        ),
-        GoRoute(
-          path: NavigationRoutes.dashboard,
-          builder: (context, state) => const DashboardPage(),
-        ),
       ],
-    );
 
-    return router;
-  }
+  );
+
 }
-
-class _AuthNotifier extends ChangeNotifier {
-  final AuthBloc _authBloc;
-
-  _AuthNotifier(this._authBloc) {
-    _authBloc.stream.listen((_) {
-      notifyListeners();
-    });
-  }
-}
-
