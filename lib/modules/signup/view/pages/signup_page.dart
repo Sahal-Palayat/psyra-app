@@ -57,7 +57,10 @@ class _SignupPageState extends State<SignupPage>{
               setState(()=>otpPhase=true);
             }
             if (state is AuthAuthenticated){
-              // To Do store token and navigate
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text("Account Created Successfully!")),
+              );
+              // Navigation is handled automatically by GoRouter via AuthBloc stream
             }
             if (state is AuthError){
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));

@@ -1,5 +1,4 @@
 import 'package:psyra/core/common_blocs/auth_bloc/auth_state.dart';
-import 'package:psyra/core/services/auth_services.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,15 +16,16 @@ class AuthBloc extends Bloc<AuthEvent,AuthState>{
   AuthBloc(this.storage):super(const AuthInitial()){
     on<AppStarted>((event,emit)async{
       final token = await storage.getToken();
+      final refreshToken = await storage.getRefreshToken();
       if (token!=null){
-        emit(AuthAuthenticated(accessToken: token,refreshToken:'',));
+        emit(AuthAuthenticated(accessToken: token, refreshToken: refreshToken ?? ''));
       }
       else{
         emit(AuthUnauthenticated());
       }
     });
     on<LoginSuccess>((event,emit)async{
-      await storage .saveToken(event.token);
+      await storage.saveTokens(accessToken: event.token, refreshToken: ''); 
       emit(AuthAuthenticated(accessToken: event.token, refreshToken: ''));
     });
     on<LogoutRequested>((event,emit)async {
@@ -49,6 +49,10 @@ class AuthBloc extends Bloc<AuthEvent,AuthState>{
         final res = await authService.verifyLoginOtp(
           email:event.email,
           otp:event.otp,
+        );
+        await storage.saveTokens(
+          accessToken: res['accessToken'], 
+          refreshToken: res['refreshToken']
         );
         emit(AuthAuthenticated(accessToken: res['accessToken'],refreshToken: res['refreshToken'],));
       }catch(e){
@@ -78,6 +82,10 @@ class AuthBloc extends Bloc<AuthEvent,AuthState>{
           otp: event.otp,
         );
 
+        await storage.saveTokens(
+          accessToken: res['accessToken'], 
+          refreshToken: res['refreshToken']
+        );
         emit(AuthAuthenticated(
           accessToken: res['accessToken'],
           refreshToken: res['refreshToken'],

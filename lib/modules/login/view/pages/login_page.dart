@@ -51,7 +51,10 @@ class _LoginPageState extends State<LoginPage>{
               setState(()=>otpPhase=true);
             }
             if (state is AuthAuthenticated){
-              // To Do store token and navigate
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text("Login Successful!")),
+              );
+              // Navigation is handled automatically by GoRouter via AuthBloc stream
             }
             if (state is AuthError){
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
@@ -128,7 +131,9 @@ class _LoginPageState extends State<LoginPage>{
                         // Login Navigation
                         TextButton(onPressed: (){context.push(NavigationRoutes.signup);
                         }, child: 
-                        const Text("Don't have an account? Sign up",)), 
+                        const Text("Don't have an account? Sign up",)),
+                        ElevatedButton(onPressed: (){context.push(NavigationRoutes.journals);}, child:
+                        const Text("Create Journals")),
                       ],
                       // OtpPhase
                       if (otpPhase)...[

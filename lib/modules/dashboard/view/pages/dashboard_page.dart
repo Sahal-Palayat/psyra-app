@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:psyra/core/navigation/navigation_routes.dart';
 import '../../../../core/common_blocs/auth_bloc/auth_bloc.dart';
-
+import '../../../journal/pages/create_journal_page.dart';
 class DashboardPage extends StatelessWidget {
   final String username;
 
@@ -22,10 +24,8 @@ class DashboardPage extends StatelessWidget {
         ],
       ),
       body: Center(
-        child: Text(
-          "Welcome $username 👋",
-          style: const TextStyle(fontSize: 20),
-        ),
+        child: ElevatedButton(onPressed: (){context.push(NavigationRoutes.journals);}, child: 
+                        const Text("Create",)),
       ),
     );
   }

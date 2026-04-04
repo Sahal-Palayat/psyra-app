@@ -11,6 +11,7 @@ import 'package:psyra/modules/signup/controller/signup_bloc/signup_bloc.dart';
 import 'package:psyra/modules/signup/view/pages/signup_page.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../modules/journal/pages/create_journal_page.dart';
 
 class GoRouterRefreshStream extends ChangeNotifier {
   GoRouterRefreshStream(Stream<dynamic> stream) {
@@ -27,29 +28,48 @@ class GoRouterRefreshStream extends ChangeNotifier {
     super.dispose();
   }
 }
-GoRouter createRouter(AuthBloc authBloc){
+GoRouter createRouter(AuthBloc authBloc) {
   return GoRouter(
-      refreshListenable: GoRouterRefreshStream(authBloc.stream),
-      redirect: (context,state){
-        final authState = authBloc.state;
-        final isLoggedin = authState is AuthAuthenticated;
-        final isLogginin = state.fullPath=='/login' || state.fullPath=='/signup';
-        if (!isLoggedin && !isLogginin)  return '/login';
-        if (isLoggedin && isLogginin) return '/dashboard';
-        return null;
-      },
-      routes:[
-        GoRoute(path: '/login',builder: (_,__)=>LoginPage()),
-        GoRoute(path: '/signup',builder: (_,__)=>SignupPage()),
-        GoRoute(
-            path: '/dashboard',
-            builder: (context, state) {
-              final username = state.extra as String? ?? "User";
-              return DashboardPage(username: username);
-            },
-          ),
-      ],
+    refreshListenable: GoRouterRefreshStream(authBloc.stream),
+    redirect: (context, state) {
+      final authState = authBloc.state;
+      final isLoggedIn = authState is AuthAuthenticated;
 
+      final location = state.matchedLocation;
+
+      final isAuthRoute =
+          location == '/login' || location == '/signup';
+
+      if (!isLoggedIn && !isAuthRoute) {
+        return '/login';
+      }
+
+      if (isLoggedIn && isAuthRoute) {
+        return '/dashboard';
+      }
+
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => LoginPage(),
+      ),
+      GoRoute(
+        path: '/signup',
+        builder: (context, state) => SignupPage(),
+      ),
+      GoRoute(
+        path: '/journals',
+        builder: (context, state) => CreateJournalPage(),
+      ),
+      GoRoute(
+        path: '/dashboard',
+        builder: (context, state) {
+          final username = state.extra as String? ?? "User";
+          return DashboardPage(username: username);
+        },
+      ),
+    ],
   );
-
 }
