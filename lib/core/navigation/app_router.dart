@@ -8,6 +8,7 @@ import 'package:psyra/modules/login/controller/login_bloc/login_bloc.dart';
 import 'package:psyra/modules/login/view/pages/login_page.dart';
 import 'package:psyra/modules/signup/controller/signup_bloc/signup_bloc.dart';
 import 'package:psyra/modules/signup/view/pages/signup_page.dart';
+import 'package:psyra/modules/client-dashboard/view/pages/client-dashboard_page.dart';
 
 class AppRouter {
   static GoRouter createRouter(AuthBloc authBloc) {
@@ -52,6 +53,10 @@ class AppRouter {
           path: NavigationRoutes.dashboard,
           builder: (context, state) => const DashboardPage(),
         ),
+        GoRoute(
+          path:NavigationRoutes.clientDashboard,
+          builder: (context,state) => const ClientDashboardPage(),
+        )
       ],
     );
 

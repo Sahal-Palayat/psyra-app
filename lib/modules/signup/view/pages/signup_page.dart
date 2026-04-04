@@ -103,12 +103,18 @@ class _SignupPageState extends State<SignupPage> {
                             decoration: InputDecoration(
                               labelText: 'Full Name',
                               hintText: 'Enter your full name',
+                              floatingLabelBehavior: FloatingLabelBehavior.auto,
+                              floatingLabelStyle: const TextStyle(color:Colors.white),
                               prefixIcon: const Icon(Icons.person_outlined),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              filled: true,
-                              fillColor: Colors.grey[50],
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide:const BorderSide(color:Colors.purple,width:2),
+                              )
+                              // filled: true,
+                              // fillColor: Colors.grey[50],
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -133,12 +139,18 @@ class _SignupPageState extends State<SignupPage> {
                             decoration: InputDecoration(
                               labelText: 'Email',
                               hintText: 'Enter your email',
+                              floatingLabelBehavior: FloatingLabelBehavior.auto,
+                              floatingLabelStyle: const TextStyle(color:Colors.white),
                               prefixIcon: const Icon(Icons.email_outlined),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              filled: true,
-                              fillColor: Colors.grey[50],
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color:Colors.purple,width: 2),
+                              )
+                              // filled: true,
+                              // fillColor: Colors.grey[50],
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -163,6 +175,8 @@ class _SignupPageState extends State<SignupPage> {
                             decoration: InputDecoration(
                               labelText: 'Password',
                               hintText: 'Enter your password',
+                              floatingLabelBehavior: FloatingLabelBehavior.auto,
+                              floatingLabelStyle: const TextStyle(color:Colors.white),
                               prefixIcon: const Icon(Icons.lock_outlined),
                               suffixIcon: IconButton(
                                 icon: Icon(
@@ -179,8 +193,12 @@ class _SignupPageState extends State<SignupPage> {
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              filled: true,
-                              fillColor: Colors.grey[50],
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color:Colors.purple,width: 2),
+                              ),
+                              // filled: true,
+                              // fillColor: Colors.grey[50],
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {

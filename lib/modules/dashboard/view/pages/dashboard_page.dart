@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:psyra/core/common_blocs/auth_bloc/auth_bloc.dart';
 import 'package:psyra/core/navigation/navigation_routes.dart';
+import 'package:psyra/modules/client-dashboard/view/pages/client-dashboard_page.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -15,7 +16,14 @@ class DashboardPage extends StatelessWidget {
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout),
+            icon:const Icon(Icons.open_in_new),
+            onPressed: (){
+              context.push(NavigationRoutes.clientDashboard);
+            },
+            tooltip:'Client Dashboard'
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout , color: Colors.black),
             onPressed: () {
               context.read<AuthBloc>().add(const AuthLogoutRequested());
             },

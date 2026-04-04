@@ -22,8 +22,8 @@ class _LoginPageState extends State<LoginPage> {
   void initState() {
     super.initState();
     // Set default credentials
-    _emailController.text = 'rafnaspaaap4@gmail.co';
-    _passwordController.text = 'Raf';
+    // _emailController.text = 'Enter email';
+    // _passwordController.text = ''
     // Update login bloc with default values
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<LoginBloc>().add(LoginEmailChanged(_emailController.text));
@@ -39,6 +39,8 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _handleLogin() {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
     print('🔵 ========================================');
     print('🔵 LOGIN BUTTON CLICKED');
     print('🔵 ========================================');
@@ -133,16 +135,28 @@ class _LoginPageState extends State<LoginPage> {
                           TextFormField(
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
+                            style:const TextStyle(color: Colors.white),
                             decoration: InputDecoration(
                               labelText: 'Email',
                               hintText: 'Enter your email',
-                              prefixIcon: const Icon(Icons.email_outlined),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                              floatingLabelBehavior: FloatingLabelBehavior.auto,
+                              floatingLabelStyle: const TextStyle(color:Colors.white),
+                              prefixIcon: const Icon(Icons.email_outlined,),
+                              
+                              // filled: true,
+                              // fillColor: Colors.grey[50],
+                              border:OutlineInputBorder(
+                                borderRadius:BorderRadius.circular(12),
+                                gapPadding: 8,
                               ),
-                              filled: true,
-                              fillColor: Colors.grey[50],
-                            ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius:BorderRadius.circular(12),
+                                borderSide:BorderSide(color:Colors.grey.shade400), 
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide:const BorderSide(color: Colors.purple ,width:2 ))
+                              ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'Please enter your email';
@@ -163,9 +177,12 @@ class _LoginPageState extends State<LoginPage> {
                           TextFormField(
                             controller: _passwordController,
                             obscureText: _obscurePassword,
+                            style:const TextStyle(color: Colors.white),
                             decoration: InputDecoration(
                               labelText: 'Password',
-                              hintText: 'Enter your password',
+                              hintText: 'Enter your Password',
+                              floatingLabelBehavior: FloatingLabelBehavior.auto,
+                              floatingLabelStyle: const TextStyle(color:Colors.white),
                               prefixIcon: const Icon(Icons.lock_outlined),
                               suffixIcon: IconButton(
                                 icon: Icon(
@@ -182,8 +199,13 @@ class _LoginPageState extends State<LoginPage> {
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              filled: true,
-                              fillColor: Colors.grey[50],
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide:const BorderSide(color : Colors.purple ,width:2),
+                                
+                              ),
+                              // filled: true,
+                              // fillColor: Colors.grey[50],
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -201,6 +223,8 @@ class _LoginPageState extends State<LoginPage> {
                             },
                           ),
                           const SizedBox(height: 32),
+                          ElevatedButton(onPressed:(){ context.push(NavigationRoutes.clientDashboard);}, child: const Text('Client Dashboard')),
+                          const SizedBox(height: 16),
                           // Login Button
                           SizedBox(
                             height: 50,
