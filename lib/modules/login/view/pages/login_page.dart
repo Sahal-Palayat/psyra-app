@@ -1,267 +1,208 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:psyra/core/common_blocs/auth_bloc/auth_bloc.dart';
+import 'package:psyra/app.dart';
+import 'package:psyra/core/common_blocs/auth_bloc/auth_state.dart';
 import 'package:psyra/core/navigation/navigation_routes.dart';
-import 'package:psyra/modules/login/controller/login_bloc/login_bloc.dart';
+import '../../../../core/common_blocs/auth_bloc/auth_bloc.dart';
+import '../../controller/login_bloc/login_controller.dart';
+import '../../../signup/view/widgets/otp_field.dart';
 
-class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
-
+class LoginPage extends StatefulWidget{
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  State<LoginPage> createState()=>_LoginPageState();
+
 }
-
-class _LoginPageState extends State<LoginPage> {
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
+class _LoginPageState extends State<LoginPage>{
+  late LoginController controller;
   final _formKey = GlobalKey<FormState>();
-  bool _obscurePassword = true;
-
+  final emailCtrl = TextEditingController();
+  final otpCtrl = TextEditingController();
+  bool otpPhase = false;
   @override
-  void initState() {
+  void initState(){
     super.initState();
-    // Set default credentials
-    _emailController.text = 'rafnaspaaap4@gmail.co';
-    _passwordController.text = 'Raf';
-    // Update login bloc with default values
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<LoginBloc>().add(LoginEmailChanged(_emailController.text));
-      context.read<LoginBloc>().add(LoginPasswordChanged(_passwordController.text));
-    });
+      controller = LoginController(context.read<AuthBloc>());
+    }
+  bool isValidEmail(String email){
+    return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
   }
+  void showError(String message) { ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text(message)), ); }
+    @override
+    Widget build(BuildContext context){
+      return Scaffold(
+        backgroundColor: const Color(0xffF5F7FA),
+        // appBar: AppBar(
+        //   elevation: 0,
+        //   backgroundColor: Colors.transparent,
+        //   centerTitle: true,
+        //   title:Row(
+        //     mainAxisSize: MainAxisSize.min,
+        //     children: [
+        //       Image.asset('assets/images/logo.png',height:70,width:70),
+        //       const Icon(Icons.bolt,color: Colors.teal,),
+        //       const SizedBox(width: 8,),
+        //     ],
+        //   )
+        // ),
+        body:BlocConsumer<AuthBloc,AuthState>(
+          listener: (context,state){
+            if (state is LoginOtpSent){
+              setState(()=>otpPhase=true);
+            }
+            if (state is AuthAuthenticated){
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text("Login Successful!")),
+              );
+              // Navigation is handled automatically by GoRouter via AuthBloc stream
+            }
+            if (state is AuthError){
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
+            }
+          },
+          builder: (context,state){
+            return Center(
+              child :Container(
+                padding :const EdgeInsets.all(20),
+                margin:const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color:Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      blurRadius: 20,
+                      color: Colors.black.withOpacity(0.05),
+                      offset: const Offset(0, 10),
+                    )
+                  ]
+                ),
+                child:Form(
+                  key:_formKey,
+                  child:Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Logo Center
+                      Image.asset("assets/images/logo.png",width: 70,height: 70,),
+                      Text(otpPhase ? "Verify OTP" : "Login to your psyra account",
+                      style:const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height:8),
+                      // Subtitle
+                      Text(
+                        otpPhase?"Enter the OTP sent to your email":"Confidential therapy & guided wellbeing - private and secure.",
+                        textAlign: TextAlign.center,
+                        style:const TextStyle(color:Colors.grey),
+                      ),
+                      const SizedBox(height:24),
+                      // Login form
+                      if (!otpPhase) ...[
+                        _buildInput(
+                          controller:emailCtrl,
+                          label:"Email",
+                          icon:Icons.email,
+                            validator:(v){
+                           if ( v==null || v.isEmpty)return "Required";
+                           if (!isValidEmail(v)) return "Invalid Email";
+                            }
+                        ),
+                        const SizedBox(height:24),
+                        SizedBox(
+                          width: double.infinity,
+                          child:ElevatedButton(
+                            style:ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape:RoundedRectangleBorder(
+                                borderRadius: BorderRadiusGeometry.circular(30),
+                              ),
+                            ),
+                            onPressed: state is AuthLoading ?null:(){
+                              if (_formKey.currentState!.validate()){
+                                controller.sendOtp(email: emailCtrl.text);
+                              }
+                            },
+                            child:const Text("Login to you account"),
+                          ),
+                        ),
+                        const SizedBox(height:12),
+                        // Login Navigation
+                        TextButton(onPressed: (){context.push(NavigationRoutes.signup);
+                        }, child: 
+                        const Text("Don't have an account? Sign up",)),
+                        ElevatedButton(onPressed: (){context.push(NavigationRoutes.journals);}, child:
+                        const Text("Create Journals")),
+                      ],
+                      // OtpPhase
+                      if (otpPhase)...[
+                        OtpField(controller: otpCtrl),
+                        const SizedBox(height:20),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: state is AuthLoading
+                                ? null
+                                : () {
+                                    if (otpCtrl.text.length < 4) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                            content:
+                                                Text("Invalid OTP")),
+                                      );
+                                      return;
+                                    }
 
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
+                                    controller.verifyOtp(
+                                      email: emailCtrl.text,
+                                      otp: otpCtrl.text,
+                                    );
+                                  },
+                            child: const Text("Verify"),
+                          ),
+                        ),
+                      ],
 
-  void _handleLogin() {
-    print('🔵 ========================================');
-    print('🔵 LOGIN BUTTON CLICKED');
-    print('🔵 ========================================');
-    print('🔵 Email: ${_emailController.text.trim()}');
-    print('🔵 Password: ${_passwordController.text}');
-    
-    if (_formKey.currentState!.validate()) {
-      print('✅ Form validation passed');
-      context.read<LoginBloc>().add(const LoginSubmitted());
-      // Trigger auth login
-      print('🔵 Dispatching AuthLoginRequested event...');
-      context.read<AuthBloc>().add(
-            AuthLoginRequested(
-              email: _emailController.text.trim(),
-              password: _passwordController.text,
-            ),
-          );
-    } else {
-      print('❌ Form validation failed');
+                      if (state is AuthLoading)
+                        const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: CircularProgressIndicator(),
+                        ),
+                      ]
+                  ),
+                )
+                )
+              );
+            
+          },
+        )
+      );
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: BlocListener<AuthBloc, AuthState>(
-          listener: (context, authState) {
-            print('🔵 ========================================');
-            print('🔵 AUTH STATE CHANGED');
-            print('🔵 ========================================');
-            print('🔵 State type: ${authState.runtimeType}');
-            
-            if (authState is AuthAuthenticated) {
-              print('✅ User authenticated successfully!');
-              print('🔵 User: ${authState.user.name} (${authState.user.email})');
-              print('🔵 Navigating to dashboard...');
-              context.go(NavigationRoutes.dashboard);
-            } else if (authState is AuthError) {
-              print('❌ Authentication error: ${authState.message}');
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(authState.message),
-                  backgroundColor: Colors.red,
-                ),
-              );
-            } else if (authState is AuthLoading) {
-              print('⏳ Authentication in progress...');
-            } else {
-              print('🔵 Auth state: $authState');
-            }
-            print('🔵 ========================================');
-          },
-          child: BlocBuilder<LoginBloc, LoginState>(
-            builder: (context, loginState) {
-              return BlocBuilder<AuthBloc, AuthState>(
-                builder: (context, authState) {
-                  final isLoading = authState is AuthLoading;
-
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: 60),
-                          // Logo/Title
-                          const Icon(
-                            Icons.lock_outline,
-                            size: 80,
-                            color: Colors.blue,
-                          ),
-                          const SizedBox(height: 24),
-                          Text(
-                            'Welcome Back',
-                            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Sign in to continue',
-                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                  color: Colors.grey[600],
-                                ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 48),
-                          // Email Field
-                          TextFormField(
-                            controller: _emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            decoration: InputDecoration(
-                              labelText: 'Email',
-                              hintText: 'Enter your email',
-                              prefixIcon: const Icon(Icons.email_outlined),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              filled: true,
-                              fillColor: Colors.grey[50],
-                            ),
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your email';
-                              }
-                              if (!value.contains('@') || !value.contains('.')) {
-                                return 'Please enter a valid email';
-                              }
-                              return null;
-                            },
-                            onChanged: (value) {
-                              context.read<LoginBloc>().add(
-                                    LoginEmailChanged(value),
-                                  );
-                            },
-                          ),
-                          const SizedBox(height: 20),
-                          // Password Field
-                          TextFormField(
-                            controller: _passwordController,
-                            obscureText: _obscurePassword,
-                            decoration: InputDecoration(
-                              labelText: 'Password',
-                              hintText: 'Enter your password',
-                              prefixIcon: const Icon(Icons.lock_outlined),
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    _obscurePassword = !_obscurePassword;
-                                  });
-                                },
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              filled: true,
-                              fillColor: Colors.grey[50],
-                            ),
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your password';
-                              }
-                              if (value.length < 3) {
-                                return 'Password must be at least 3 characters';
-                              }
-                              return null;
-                            },
-                            onChanged: (value) {
-                              context.read<LoginBloc>().add(
-                                    LoginPasswordChanged(value),
-                                  );
-                            },
-                          ),
-                          const SizedBox(height: 32),
-                          // Login Button
-                          SizedBox(
-                            height: 50,
-                            child: ElevatedButton(
-                              onPressed: isLoading ? null : _handleLogin,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.blue,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                elevation: 2,
-                              ),
-                              child: isLoading
-                                  ? const SizedBox(
-                                      height: 20,
-                                      width: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(
-                                          Colors.white,
-                                        ),
-                                      ),
-                                    )
-                                  : const Text(
-                                      'Login',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          // Sign Up Link
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                "Don't have an account? ",
-                                style: TextStyle(color: Colors.grey[600]),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  context.go(NavigationRoutes.signup);
-                                },
-                                child: const Text('Sign Up'),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
+/// REUSABLE INPUT FIELD (clean UI)
+  Widget _buildInput({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    TextInputType? keyboardType,
+    String? Function(String?)? validator,
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      validator: validator,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon),
+        filled: true,
+        fillColor: const Color(0xffF5F7FA),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
         ),
       ),
     );
   }
-}
-

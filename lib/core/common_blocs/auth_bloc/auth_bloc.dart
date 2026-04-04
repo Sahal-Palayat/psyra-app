@@ -1,152 +1,98 @@
-import 'package:flutter/foundation.dart' show immutable;
+import 'package:psyra/core/common_blocs/auth_bloc/auth_state.dart';
+import 'auth_event.dart';
+import 'auth_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:equatable/equatable.dart';
-import 'package:psyra/core/common_models/user_model.dart';
-import 'package:psyra/core/services/api_client_services.dart';
-import 'package:psyra/core/services/local_storage_services.dart';
-
-part 'auth_event.dart';
-part 'auth_state.dart';
-
-class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc() : super(const AuthInitial()) {
-    on<AuthLoginRequested>(_onLoginRequested);
-    on<AuthSignupRequested>(_onSignupRequested);
-    on<AuthLogoutRequested>(_onLogoutRequested);
-    on<AuthCheckStatus>(_onCheckStatus);
-  }
-
-  Future<void> _onLoginRequested(
-    AuthLoginRequested event,
-    Emitter<AuthState> emit,
-  ) async {
-    print('🔵 ========================================');
-    print('🔵 AUTH BLOC: Login Requested');
-    print('🔵 ========================================');
-    print('🔵 Email: ${event.email}');
-    print('🔵 Password: ${event.password}');
-    
-    emit(const AuthLoading());
-    print('🔵 Auth state changed to: AuthLoading');
-    
-    try {
-      print('🔵 Calling APIClientServices.login...');
-      final response = await APIClientServices.login(
-        email: event.email,
-        password: event.password,
-      );
-
-      print('✅ API Response received:');
-      print('🔵 Response data: $response');
-
-      // The API returns user data directly in the data field
-      // Response structure: { "_id": "...", "email": "...", "name": "...", ... }
-      // We'll use _id as a token identifier or generate a token from the response
-      final userId = response['_id']?.toString() ?? '';
-      print('🔵 User ID extracted: $userId');
-      
-      if (userId.isEmpty) {
-        print('❌ User ID is empty!');
-        throw Exception('User ID not found in response');
+import '../../services/auth_services.dart';
+import '../../services/storage_service.dart';
+class AppStarted extends AuthEvent{}
+class LoginSuccess extends AuthEvent{
+  final String token;
+  LoginSuccess(this.token);
+}
+class LogoutRequested extends AuthEvent{}
+class AuthBloc extends Bloc<AuthEvent,AuthState>{
+  final authService=AuthService();
+  final StorageService storage;
+  AuthBloc(this.storage):super(const AuthInitial()){
+    on<AppStarted>((event,emit)async{
+      final token = await storage.getToken();
+      final refreshToken = await storage.getRefreshToken();
+      if (token!=null){
+        emit(AuthAuthenticated(accessToken: token, refreshToken: refreshToken ?? ''));
       }
-
-      // Create user model from the response data
-      print('🔵 Creating UserModel from response...');
-      final user = UserModel.fromJson(response);
-      print('✅ UserModel created: ${user.name} (${user.email})');
-
-      // For token, we can use the _id or generate one
-      // In a real app, the API should return a JWT token
-      final token = response['token']?.toString() ?? 
-          response['access_token']?.toString() ?? 
-          userId; // Fallback to userId if no token provided
-      print('🔵 Token: $token');
-
-      print('🔵 Saving token to local storage...');
-      await LocalStorageServices.saveToken(token);
-      print('✅ Token saved successfully');
-      
-      print('🔵 Emitting AuthAuthenticated state...');
-      emit(AuthAuthenticated(user: user, token: token));
-      print('✅ Login successful!');
-      print('🔵 ========================================');
-    } catch (e) {
-      print('❌ ========================================');
-      print('❌ LOGIN ERROR OCCURRED');
-      print('❌ ========================================');
-      print('❌ Error: $e');
-      print('❌ Error type: ${e.runtimeType}');
-      final errorMessage = e.toString().replaceAll('Exception: ', '');
-      print('❌ Error message: $errorMessage');
-      print('❌ ========================================');
-      emit(AuthError(errorMessage));
-    }
-  }
-
-  Future<void> _onSignupRequested(
-    AuthSignupRequested event,
-    Emitter<AuthState> emit,
-  ) async {
-    emit(const AuthLoading());
-    try {
-      final response = await APIClientServices.signup(
-        email: event.email,
-        password: event.password,
-        name: event.name,
-      );
-
-      // Handle different response formats
-      final token = response['token']?.toString() ??
-          response['data']?['token']?.toString() ??
-          response['access_token']?.toString() ??
-          '';
-      
-      if (token.isEmpty) {
-        throw Exception('Token not found in response');
+      else{
+        emit(AuthUnauthenticated());
       }
+    });
+    on<LoginSuccess>((event,emit)async{
+      await storage.saveTokens(accessToken: event.token, refreshToken: ''); 
+      emit(AuthAuthenticated(accessToken: event.token, refreshToken: ''));
+    });
+    on<LogoutRequested>((event,emit)async {
+      await storage .clearToken();
+      emit(AuthUnauthenticated());
+    });
+    on<LoginSentOtpEvent>((event,emit)async{
+      emit(const AuthLoading());
+      try{
+        await authService.sendLoginOtp(
+          email:event.email,
+        );
+        emit(LoginOtpSent(event.email));
+      }catch(e){
+        emit(AuthError(e.toString()));
+      }
+    });
+    on<LoginVerifyOtpEvent>((event,emit)async{
+      emit(const AuthLoading());
+      try{
+        final res = await authService.verifyLoginOtp(
+          email:event.email,
+          otp:event.otp,
+        );
+        await storage.saveTokens(
+          accessToken: res['accessToken'], 
+          refreshToken: res['refreshToken']
+        );
+        emit(AuthAuthenticated(accessToken: res['accessToken'],refreshToken: res['refreshToken'],));
+      }catch(e){
+        emit(AuthError(e.toString()));
+      }
+    });
+    on<SignupSendOtpEvent>((event,emit)async{
+      emit(const AuthLoading());
+      try{
+        await authService.sendSignupOtp(
+          name:event.name,
+          email: event.email,
+          phone:event.phone,
+        );
+        emit(SignupOtpSent(event.email));
+      }catch(e){
+        emit(AuthError(e.toString()));
+      }
+    });
 
-      final userData = response['user'] as Map<String, dynamic>? ??
-          response['data']?['user'] as Map<String, dynamic>? ??
-          {};
+  on<SignupVerifyOtpEvent>((event, emit) async {
+      emit(const AuthLoading());
 
-      await LocalStorageServices.saveToken(token);
-      final user = UserModel.fromJson(userData);
+      try {
+        final res = await authService.verifySignupOtp(
+          email: event.email,
+          otp: event.otp,
+        );
 
-      emit(AuthAuthenticated(user: user, token: token));
-    } catch (e) {
-      emit(AuthError(e.toString().replaceAll('Exception: ', '')));
-    }
-  }
-
-  Future<void> _onLogoutRequested(
-    AuthLogoutRequested event,
-    Emitter<AuthState> emit,
-  ) async {
-    emit(const AuthLoading());
-    try {
-      // Get token before removing it
-      final token = await LocalStorageServices.getToken();
-      await APIClientServices.logout(token: token);
-      await LocalStorageServices.removeToken();
-      emit(const AuthUnauthenticated());
-    } catch (e) {
-      // Even if logout API fails, remove token locally
-      await LocalStorageServices.removeToken();
-      emit(const AuthUnauthenticated());
-    }
-  }
-
-  Future<void> _onCheckStatus(
-    AuthCheckStatus event,
-    Emitter<AuthState> emit,
-  ) async {
-    final isLoggedIn = await LocalStorageServices.isLoggedIn();
-    if (isLoggedIn) {
-      // In a real app, you would fetch user data from storage or API
-      // For now, we'll just set unauthenticated if token exists
-      emit(const AuthUnauthenticated());
-    } else {
-      emit(const AuthUnauthenticated());
-    }
+        await storage.saveTokens(
+          accessToken: res['accessToken'], 
+          refreshToken: res['refreshToken']
+        );
+        emit(AuthAuthenticated(
+          accessToken: res['accessToken'],
+          refreshToken: res['refreshToken'],
+        ));
+      } catch (e) {
+        emit(AuthError(e.toString()));
+      }
+    });
   }
 }

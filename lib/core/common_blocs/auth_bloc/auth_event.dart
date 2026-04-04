@@ -1,13 +1,6 @@
-part of 'auth_bloc.dart';
-
-@immutable
-abstract class AuthEvent extends Equatable {
+abstract class AuthEvent {
   const AuthEvent();
-
-  @override
-  List<Object?> get props => [];
 }
-
 class AuthLoginRequested extends AuthEvent {
   final String email;
   final String password;
@@ -16,24 +9,18 @@ class AuthLoginRequested extends AuthEvent {
     required this.email,
     required this.password,
   });
-
-  @override
-  List<Object?> get props => [email, password];
 }
 
 class AuthSignupRequested extends AuthEvent {
-  final String email;
-  final String password;
   final String name;
+  final String email;
+  final String phone;
 
   const AuthSignupRequested({
-    required this.email,
-    required this.password,
     required this.name,
+    required this.email,
+    required this.phone,
   });
-
-  @override
-  List<Object?> get props => [email, password, name];
 }
 
 class AuthLogoutRequested extends AuthEvent {
@@ -42,4 +29,38 @@ class AuthLogoutRequested extends AuthEvent {
 
 class AuthCheckStatus extends AuthEvent {
   const AuthCheckStatus();
+}
+
+class SignupSendOtpEvent extends AuthEvent{
+  final String name;
+  final String email;
+  final String phone;
+  SignupSendOtpEvent({
+    required this.name,
+    required this.phone,
+    required this.email,
+  });
+
+}
+class SignupVerifyOtpEvent extends AuthEvent{
+  final String email;
+  final String otp;
+  SignupVerifyOtpEvent({
+    required this.email,
+    required this.otp,
+  });
+}
+class LoginSentOtpEvent extends AuthEvent{
+  final String email;
+  LoginSentOtpEvent({
+    required this.email,
+  });
+}
+class LoginVerifyOtpEvent extends AuthEvent{
+  final String email;
+  final String otp;
+  LoginVerifyOtpEvent({
+    required this.email,
+    required this.otp,
+  });
 }

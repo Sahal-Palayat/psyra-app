@@ -9,8 +9,7 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authBloc = AuthBloc()..add(const AuthCheckStatus());
-
+    final authBloc = context.read<AuthBloc>();
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: authBloc),
@@ -21,7 +20,7 @@ class App extends StatelessWidget {
         theme: AppThemes.theme(ThemeMode.light),
         darkTheme: AppThemes.theme(ThemeMode.dark),
         themeMode: ThemeMode.system,
-        routerConfig: AppRouter.createRouter(authBloc),
+        routerConfig: createRouter(authBloc),
       ),
     );
   }
