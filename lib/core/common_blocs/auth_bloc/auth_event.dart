@@ -1,66 +1,63 @@
-abstract class AuthEvent {
+import 'package:equatable/equatable.dart';
+
+abstract class AuthEvent extends Equatable {
   const AuthEvent();
+  
+  @override
+  List<Object?> get props => [];
 }
-class AuthLoginRequested extends AuthEvent {
+
+class AppStarted extends AuthEvent {}
+
+class LoginSuccess extends AuthEvent {
+  final String accessToken;
+  final String refreshToken;
+  final String? userId;
+  
+  const LoginSuccess({required this.accessToken, required this.refreshToken, this.userId});
+  
+  @override
+  List<Object?> get props => [accessToken, refreshToken, userId];
+}
+
+class LogoutRequested extends AuthEvent {}
+
+class LoginSentOtpEvent extends AuthEvent {
   final String email;
-  final String password;
-
-  const AuthLoginRequested({
-    required this.email,
-    required this.password,
-  });
+  
+  const LoginSentOtpEvent({required this.email});
+  
+  @override
+  List<Object?> get props => [email];
 }
 
-class AuthSignupRequested extends AuthEvent {
+class LoginVerifyOtpEvent extends AuthEvent {
+  final String email;
+  final String otp;
+  
+  const LoginVerifyOtpEvent({required this.email, required this.otp});
+  
+  @override
+  List<Object?> get props => [email, otp];
+}
+
+class SignupSendOtpEvent extends AuthEvent {
   final String name;
   final String email;
   final String phone;
-
-  const AuthSignupRequested({
-    required this.name,
-    required this.email,
-    required this.phone,
-  });
+  
+  const SignupSendOtpEvent({required this.name, required this.email, required this.phone});
+  
+  @override
+  List<Object?> get props => [name, email, phone];
 }
 
-class AuthLogoutRequested extends AuthEvent {
-  const AuthLogoutRequested();
-}
-
-class AuthCheckStatus extends AuthEvent {
-  const AuthCheckStatus();
-}
-
-class SignupSendOtpEvent extends AuthEvent{
-  final String name;
-  final String email;
-  final String phone;
-  SignupSendOtpEvent({
-    required this.name,
-    required this.phone,
-    required this.email,
-  });
-
-}
-class SignupVerifyOtpEvent extends AuthEvent{
+class SignupVerifyOtpEvent extends AuthEvent {
   final String email;
   final String otp;
-  SignupVerifyOtpEvent({
-    required this.email,
-    required this.otp,
-  });
-}
-class LoginSentOtpEvent extends AuthEvent{
-  final String email;
-  LoginSentOtpEvent({
-    required this.email,
-  });
-}
-class LoginVerifyOtpEvent extends AuthEvent{
-  final String email;
-  final String otp;
-  LoginVerifyOtpEvent({
-    required this.email,
-    required this.otp,
-  });
+  
+  const SignupVerifyOtpEvent({required this.email, required this.otp});
+  
+  @override
+  List<Object?> get props => [email, otp];
 }

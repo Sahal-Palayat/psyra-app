@@ -7,6 +7,7 @@ import 'package:psyra/core/navigation/navigation_routes.dart';
 import 'package:psyra/modules/signup/controller/signup_bloc/signup_controller.dart';
 import '../../../../core/common_blocs/auth_bloc/auth_bloc.dart';
 import '../../controller/signup_bloc/signup_controller.dart';
+import '../../../../core/common_widgets/gradient_text.dart';
 import '../widgets/otp_field.dart';
 
 class SignupPage extends StatefulWidget{
@@ -33,7 +34,7 @@ class _SignupPageState extends State<SignupPage>{
   bool isValidPhone(String phone){
     return RegExp(r'^[0-9]{10}$').hasMatch(phone);
   }
-  void showError(String message) { ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text(message)), ); }
+  void showError(String message) { ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text("Failed to send OTP")), ); }
     @override
     Widget build(BuildContext context){
       return Scaffold(
@@ -63,12 +64,13 @@ class _SignupPageState extends State<SignupPage>{
               // Navigation is handled automatically by GoRouter via AuthBloc stream
             }
             if (state is AuthError){
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Invalid OTP")));
             }
           },
           builder: (context,state){
             return Center(
-              child :Container(
+              child : SingleChildScrollView(
+                child: Container(
                 padding :const EdgeInsets.all(20),
                 margin:const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -88,20 +90,20 @@ class _SignupPageState extends State<SignupPage>{
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Logo Center
-                      Image.asset("assets/images/logo.png",width: 70,height: 70,),
-                      Text(otpPhase ? "Verify OTP" : "Create your psyra account",
-                      style:const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                      Image.asset("assets/images/logo.png",width: 120,height: 40,),
+                      const SizedBox(
+                        width: double.infinity,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: GradientText("Create your psyra account")),
                       ),
-                      textAlign: TextAlign.center,
-                      ),
+
                       const SizedBox(height:8),
                       // Subtitle
                       Text(
-                        otpPhase?"Enter the OTP sent to your email":"Confidential therapy & guided wellbeing - private and secure.",
+                        otpPhase?"Enter the OTP sent to your email":"Mental health wellness starts here.",
                         textAlign: TextAlign.center,
-                        style:const TextStyle(color:Colors.grey),
+                        style:const TextStyle(color:Color(0xFF486A6C)),
                       ),
                       const SizedBox(height:24),
                       // Signup form
@@ -138,6 +140,7 @@ class _SignupPageState extends State<SignupPage>{
                           width: double.infinity,
                           child:ElevatedButton(
                             style:ElevatedButton.styleFrom(
+                              backgroundColor: Colors.teal,
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               shape:RoundedRectangleBorder(
                                 borderRadius: BorderRadiusGeometry.circular(30),
@@ -148,13 +151,15 @@ class _SignupPageState extends State<SignupPage>{
                                 controller.sendOtp(name: nameCtrl.text, phone: phoneCtrl.text, email: emailCtrl.text);
                               }
                             },
-                            child:const Text("Create Account"),
+                            child:const Text("Create Account",
+                            style:TextStyle(color:Colors.white)),
                           ),
                         ),
                         const SizedBox(height:12),
                         // Login Navigation
                         TextButton(onPressed: (){context.push(NavigationRoutes.login);}, child: 
-                        const Text("Already have an account? Log in",)), 
+                        const Text("Already have an account? Log in",
+                        style:TextStyle(color:Colors.teal))), 
                       ],
                       // OtpPhase
                       if (otpPhase)...[
@@ -194,7 +199,8 @@ class _SignupPageState extends State<SignupPage>{
                       ]
                   ),
                 )
-                )
+                ),
+              )
               );
             
           },
@@ -215,15 +221,25 @@ class _SignupPageState extends State<SignupPage>{
       controller: controller,
       keyboardType: keyboardType,
       validator: validator,
+      style:const TextStyle(color: Colors.black),
       decoration: InputDecoration(
         labelText: label,
+        labelStyle: const TextStyle(color:Colors.black),
+        errorStyle: const TextStyle(color: Colors.red),
+        floatingLabelStyle: const TextStyle(color:Colors.teal),
         prefixIcon: Icon(icon),
+        prefixIconColor: Colors.black,
         filled: true,
         fillColor: const Color(0xffF5F7FA),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Colors.teal,width:2)
+        ),
+
       ),
     );
   }

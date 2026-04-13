@@ -27,6 +27,7 @@ void dispose() {
             child: TextField(
               controller: widget.controller,
               focusNode: _focusNode,
+              style: const TextStyle(color: Colors.black),
               keyboardType: TextInputType.number,
               maxLength: 6,
               autofocus: true,
@@ -79,6 +80,7 @@ class _OtpBox extends StatelessWidget{
       child:Text(
         digit,
         style:const TextStyle(
+          color: Colors.black,
           fontSize:20,
           fontWeight: FontWeight.bold,
         ),

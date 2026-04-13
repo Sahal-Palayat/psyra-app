@@ -4,9 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:psyra/core/common_blocs/auth_bloc/auth_bloc.dart';
 import 'package:psyra/core/common_blocs/auth_bloc/auth_state.dart'; 
 import 'package:psyra/core/navigation/navigation_routes.dart';
+import 'package:psyra/modules/assessments/assessment_selection_page.dart';
 import 'package:psyra/modules/dashboard/view/pages/dashboard_page.dart';
+import 'package:psyra/modules/journal/pages/journal_list_page.dart';
 import 'package:psyra/modules/login/controller/login_bloc/login_bloc.dart';
 import 'package:psyra/modules/login/view/pages/login_page.dart';
+import 'package:psyra/modules/profile/view/pages/profile_page.dart';
 import 'package:psyra/modules/signup/controller/signup_bloc/signup_bloc.dart';
 import 'package:psyra/modules/signup/view/pages/signup_page.dart';
 import 'dart:async';
@@ -51,6 +54,7 @@ GoRouter createRouter(AuthBloc authBloc) {
       return null;
     },
     routes: [
+      GoRoute(path: '/', redirect: (context, state) => '/dashboard'),
       GoRoute(
         path: '/login',
         builder: (context, state) => LoginPage(),
@@ -70,6 +74,18 @@ GoRouter createRouter(AuthBloc authBloc) {
           return DashboardPage(username: username);
         },
       ),
+      GoRoute(
+        path:'/viewJournals',
+        builder: (context, state) =>ViewJournalPage(),
+      ),
+      GoRoute(
+        path:'/profile',
+        builder: (context, state) => ProfilePage(),
+      ),
+      GoRoute(
+        path:'/assessment',
+        builder:(context,state)=> AssessmentSelectionPage(),
+      )
     ],
   );
 }

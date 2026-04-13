@@ -1,75 +1,84 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-class AuthService{
-  final String baseUrl = "http://localhost:3000";
+import 'package:dio/dio.dart';
+import 'api_client_services.dart';
+
+class AuthService {
+  late final Dio dio;
+  
+  AuthService() {
+    dio = ApiClient.dio;
+  }
+  
+  Future<void> sendLoginOtp({required String email}) async {
+    try {
+      final response = await dio.post('/user-login', data: {
+        'email': email,
+      });
+      
+      if (response.data['success'] != true) {
+        throw Exception(response.data['message'] ?? 'Failed to send OTP');
+      }
+    } catch (e) {
+      throw Exception('Failed to send OTP: $e');
+    }
+  }
+  
+  Future<Map<String, dynamic>> verifyLoginOtp({
+    required String email,
+    required String otp,
+  }) async {
+    try {
+      final response = await dio.post('/user-login/verify', data: {
+        'email': email,
+        'otp': otp,
+      });
+      
+      if (response.data['success'] == true) {
+        return response.data['data'];
+      } else {
+        throw Exception(response.data['message'] ?? 'Failed to verify OTP');
+      }
+    } catch (e) {
+      throw Exception('Failed to verify OTP: $e');
+    }
+  }
+  
   Future<void> sendSignupOtp({
     required String name,
     required String email,
     required String phone,
-  })async {
-    final res = await http.post(Uri.parse('$baseUrl/user-signup'),
-    headers: {"Content-Type":"application/json"},
-    body:jsonEncode({
-      "name":name,
-      "phone":phone,
-      "email":email,
-    }),
-    );
-    final data = jsonDecode(res.body);
-    if (data['message']=="Email already exists"){
-      throw Exception("Email already exists");
-    }
-    if (res.statusCode!=200 && res.statusCode!=201){
-      throw Exception("OTP send failed");
+  }) async {
+    try {
+      final response = await dio.post('/auth/send-signup-otp', data: {
+        'name': name,
+        'email': email,
+        'phone': phone,
+      });
+      
+      if (response.data['success'] != true) {
+        throw Exception(response.data['message'] ?? 'Failed to send OTP');
+      }
+    } catch (e) {
+      throw Exception('Failed to send OTP: $e');
     }
   }
-  Future<Map<String,dynamic>> verifySignupOtp({
-      required String email,
-      required String otp,
-  })async {
-    final res = await http.post(Uri.parse('$baseUrl/user-signup/verify'),
-    headers:{"Content-Type":"application/json"},
-    body:jsonEncode({
-      "email":email,
-      "otp":otp,
-    }),
-    );
-    if (res.statusCode!=200 && res.statusCode!=201){
-      throw Exception("OTP verification failed");
-    }
-    return jsonDecode(res.body);
-  }
-  Future<void> sendLoginOtp({
+  
+  Future<Map<String, dynamic>> verifySignupOtp({
     required String email,
-  })async {
-    final res = await http.post(Uri.parse('$baseUrl/user-login'),
-    headers: {"Content-Type":"application/json"},
-    body:jsonEncode({
-      "email":email,
-    }),
-    );
-    final data = jsonDecode(res.body);
-    if (data['message']=="Account not found"){
-      throw Exception("Account not found");
+    required String otp,
+  }) async {
+    try {
+      final response = await dio.post('/auth/verify-signup-otp', data: {
+        'email': email,
+        'otp': otp,
+      });
+      
+      if (response.data['success'] == true) {
+        return response.data['data'];
+      } else {
+        throw Exception(response.data['message'] ?? 'Failed to verify OTP');
+      }
+    } catch (e) {
+      throw Exception('Failed to verify OTP: $e');
     }
-    if (res.statusCode!=200 && res.statusCode!=201){
-      throw Exception("OTP send failed");
-    }
-  }
-  Future<Map<String,dynamic>> verifyLoginOtp({
-      required String email,
-      required String otp,
-  })async {
-    final res = await http.post(Uri.parse('$baseUrl/user-login/verify'),
-    headers:{"Content-Type":"application/json"},
-    body:jsonEncode({
-      "email":email,
-      "otp":otp,
-    }),
-    );
-    if (res.statusCode!=200 && res.statusCode!=201){
-      throw Exception("OTP verification failed");
-    }
-    return jsonDecode(res.body);
   }
 }

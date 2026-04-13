@@ -4,7 +4,7 @@ import 'journal_model.dart';
 
 class JournalService {
   final Dio dio;
-  JournalService() : dio = ApiClient().dio;
+  JournalService() : dio = ApiClient.dio;
   Future<void> createEntry(JournalEntry entry,String token) async{
     await dio.post(
       "/mood-track-app",
@@ -18,7 +18,7 @@ class JournalService {
   }
   Future<List<JournalEntry>>getEntries(String token)async{
     final response = await dio.get(
-      "/journal",
+      "/mood-track-app",
       options:Options(
         headers: {
         "Authorization":"Bearer $token",
@@ -28,5 +28,16 @@ class JournalService {
     return (response.data as List)
       .map((e)=>JournalEntry.fromJson(e))
       .toList();
+  }
+  getName(String token)async{
+    final response = await dio.get(
+      "/mood-track-app/getName",
+      options: Options(
+        headers: {
+          "Authorization":"Bearer $token",
+        },
+      ),
+    );
+    return response.data['name'];
   }
 }

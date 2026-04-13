@@ -7,6 +7,7 @@ import 'package:psyra/core/navigation/navigation_routes.dart';
 import '../../../../core/common_blocs/auth_bloc/auth_bloc.dart';
 import '../../controller/login_bloc/login_controller.dart';
 import '../../../signup/view/widgets/otp_field.dart';
+import '../../../../core/common_widgets/gradient_text.dart';
 
 class LoginPage extends StatefulWidget{
   @override
@@ -57,12 +58,17 @@ class _LoginPageState extends State<LoginPage>{
               // Navigation is handled automatically by GoRouter via AuthBloc stream
             }
             if (state is AuthError){
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
+              String message = state.message;
+              if (message.contains("Account not found")) {
+                message = "Account not found please sign up";
+              }
+              showError(message);
             }
           },
           builder: (context,state){
             return Center(
-              child :Container(
+              child : SingleChildScrollView(
+                child: Container(
                 padding :const EdgeInsets.all(20),
                 margin:const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -82,20 +88,21 @@ class _LoginPageState extends State<LoginPage>{
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Logo Center
-                      Image.asset("assets/images/logo.png",width: 70,height: 70,),
-                      Text(otpPhase ? "Verify OTP" : "Login to your psyra account",
-                      style:const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                      ),
+                      Image.asset("assets/images/logo.png",width: 120,height: 70,),
+                      const GradientText("Login to your psyra account"),
+                      // Text(otpPhase ? "Verify OTP" : "Login to your psyra account",
+                      // style:const TextStyle(
+                      //   fontSize: 20,
+                      //   fontWeight: FontWeight.bold,
+                      // ),
+                      // textAlign: TextAlign.center,
+                      // ),
                       const SizedBox(height:8),
                       // Subtitle
                       Text(
-                        otpPhase?"Enter the OTP sent to your email":"Confidential therapy & guided wellbeing - private and secure.",
+                        otpPhase ? "Enter the OTP sent to ${emailCtrl.text}" : "Mental health wellness starts here",
                         textAlign: TextAlign.center,
-                        style:const TextStyle(color:Colors.grey),
+                        style:const TextStyle(color:Color(0xFF486A6C)),
                       ),
                       const SizedBox(height:24),
                       // Login form
@@ -105,7 +112,7 @@ class _LoginPageState extends State<LoginPage>{
                           label:"Email",
                           icon:Icons.email,
                             validator:(v){
-                           if ( v==null || v.isEmpty)return "Required";
+                           if ( v==null || v.isEmpty)return "Required" ;
                            if (!isValidEmail(v)) return "Invalid Email";
                             }
                         ),
@@ -113,7 +120,9 @@ class _LoginPageState extends State<LoginPage>{
                         SizedBox(
                           width: double.infinity,
                           child:ElevatedButton(
+
                             style:ElevatedButton.styleFrom(
+                              backgroundColor: Colors.teal,
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               shape:RoundedRectangleBorder(
                                 borderRadius: BorderRadiusGeometry.circular(30),
@@ -121,19 +130,20 @@ class _LoginPageState extends State<LoginPage>{
                             ),
                             onPressed: state is AuthLoading ?null:(){
                               if (_formKey.currentState!.validate()){
-                                controller.sendOtp(email: emailCtrl.text);
+                                controller.sendOtp(email: emailCtrl.text.trim());
                               }
                             },
-                            child:const Text("Login to you account"),
+                            child:const Text("Log In",
+                            style:TextStyle(color:Colors.white)),
                           ),
                         ),
                         const SizedBox(height:12),
                         // Login Navigation
                         TextButton(onPressed: (){context.push(NavigationRoutes.signup);
                         }, child: 
-                        const Text("Don't have an account? Sign up",)),
-                        ElevatedButton(onPressed: (){context.push(NavigationRoutes.journals);}, child:
-                        const Text("Create Journals")),
+                        const Text("Don't have an account? Sign up",
+                        style: TextStyle(color:Colors.teal),)),
+                        
                       ],
                       // OtpPhase
                       if (otpPhase)...[
@@ -142,6 +152,9 @@ class _LoginPageState extends State<LoginPage>{
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
+                            style:ElevatedButton.styleFrom(
+                              backgroundColor: Colors.teal
+                            ),
                             onPressed: state is AuthLoading
                                 ? null
                                 : () {
@@ -156,11 +169,25 @@ class _LoginPageState extends State<LoginPage>{
                                     }
 
                                     controller.verifyOtp(
-                                      email: emailCtrl.text,
-                                      otp: otpCtrl.text,
+                                      email: emailCtrl.text.trim(),
+                                      otp: otpCtrl.text.trim(),
                                     );
                                   },
-                            child: const Text("Verify"),
+                            child: const Text("Verify",
+                            style:TextStyle(color:Colors.white)),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              otpPhase = false;
+                              otpCtrl.clear();
+                            });
+                          },
+                          child: const Text(
+                            "Change Email",
+                            style: TextStyle(color: Colors.teal),
                           ),
                         ),
                       ],
@@ -168,12 +195,15 @@ class _LoginPageState extends State<LoginPage>{
                       if (state is AuthLoading)
                         const Padding(
                           padding: EdgeInsets.all(16),
-                          child: CircularProgressIndicator(),
+                          child: CircularProgressIndicator(
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.teal),
+                          ),
                         ),
                       ]
                   ),
                 )
-                )
+                ),
+              )
               );
             
           },
@@ -194,15 +224,28 @@ class _LoginPageState extends State<LoginPage>{
       controller: controller,
       keyboardType: keyboardType,
       validator: validator,
+      style: const TextStyle(color: Colors.black),
       decoration: InputDecoration(
         labelText: label,
+        labelStyle: const TextStyle(color:Colors.black),
+        floatingLabelStyle:const TextStyle(color:Colors.teal),
         prefixIcon: Icon(icon),
+        prefixIconColor: Colors.black,
         filled: true,
+        errorStyle: const TextStyle(color: Colors.red),
         fillColor: const Color(0xffF5F7FA),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Colors.teal,width:2)
+        )
       ),
     );
   }

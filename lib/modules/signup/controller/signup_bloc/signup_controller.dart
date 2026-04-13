@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/common_blocs/auth_bloc/auth_bloc.dart';
+import 'package:psyra/core/common_blocs/auth_bloc/auth_bloc.dart';
 import '../../../../core/common_blocs/auth_bloc/auth_event.dart';
 
 class  SignupController {
