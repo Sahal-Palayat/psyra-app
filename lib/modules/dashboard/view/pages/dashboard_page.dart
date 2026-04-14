@@ -310,7 +310,7 @@ class _DashboardPageState extends State<DashboardPage> {
                             color:Colors.purple,
                             title: "Quick Assessment",
                             subtitle:"Take a quick mental health assessment",
-                            // onTap: () => context.push(NavigationRoutes.journals),
+                            onTap: () => context.push(NavigationRoutes.assessment),
                           ),
                           ActionCard(
                             icon:Icons.contact_support,

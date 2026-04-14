@@ -46,11 +46,11 @@ class AssessmentResultPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(30.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(30.0),
+            child: Column(
+              children: [
               const Icon(Icons.analytics_outlined, size: 80, color: Colors.teal),
               const SizedBox(height: 24),
               const Text(
@@ -143,7 +143,7 @@ class AssessmentResultPage extends StatelessWidget {
                   );
                 }).toList(),
               ),
-              const Spacer(),
+              const SizedBox(height: 40),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.teal,
@@ -174,6 +174,7 @@ class AssessmentResultPage extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

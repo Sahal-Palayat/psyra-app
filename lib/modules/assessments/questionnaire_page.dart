@@ -131,11 +131,8 @@ class _QuestionnairePageState extends State<QuestionnairePage> {
       final token = authState.accessToken;
       
       final storage = await StorageService.getInstance();
-      final userId = await storage.getUserId();
       
-      if (userId == null) {
-        throw Exception('User ID not found');
-      }
+      
 
       final totalScore = _answers.fold(0, (sum, answer) => sum + answer.selectedScore);
 
@@ -149,7 +146,7 @@ class _QuestionnairePageState extends State<QuestionnairePage> {
       }
 
       final response = await dio.post(
-        "/assessment-app/create/$userId",
+        "/assessment-app",
         data: requestBody,
         options: Options(headers: {"Authorization": "Bearer $token"}),
       );

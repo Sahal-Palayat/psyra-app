@@ -89,7 +89,12 @@ class _LoginPageState extends State<LoginPage>{
                     children: [
                       // Logo Center
                       Image.asset("assets/images/logo.png",width: 120,height: 70,),
-                      const GradientText("Login to your psyra account"),
+                      const SizedBox(
+                        width: double.infinity,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: GradientText("Create your psyra account")),
+                      ),
                       // Text(otpPhase ? "Verify OTP" : "Login to your psyra account",
                       // style:const TextStyle(
                       //   fontSize: 20,
@@ -147,7 +152,9 @@ class _LoginPageState extends State<LoginPage>{
                       ],
                       // OtpPhase
                       if (otpPhase)...[
-                        OtpField(controller: otpCtrl),
+                        OtpField(
+                          controller: otpCtrl,
+                        ),
                         const SizedBox(height:20),
                         SizedBox(
                           width: double.infinity,

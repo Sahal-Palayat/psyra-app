@@ -14,7 +14,7 @@ class AuthService {
         'email': email,
       });
       
-      if (response.data['success'] != true) {
+      if (response.statusCode != 200 && response.statusCode != 201) {
         throw Exception(response.data['message'] ?? 'Failed to send OTP');
       }
     } catch (e) {
@@ -32,8 +32,8 @@ class AuthService {
         'otp': otp,
       });
       
-      if (response.data['success'] == true) {
-        return response.data['data'];
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return response.data;
       } else {
         throw Exception(response.data['message'] ?? 'Failed to verify OTP');
       }
@@ -48,13 +48,13 @@ class AuthService {
     required String phone,
   }) async {
     try {
-      final response = await dio.post('/auth/send-signup-otp', data: {
+      final response = await dio.post('/user-signup', data: {
         'name': name,
         'email': email,
         'phone': phone,
       });
       
-      if (response.data['success'] != true) {
+      if (response.statusCode != 200 && response.statusCode != 201) {
         throw Exception(response.data['message'] ?? 'Failed to send OTP');
       }
     } catch (e) {
@@ -67,13 +67,13 @@ class AuthService {
     required String otp,
   }) async {
     try {
-      final response = await dio.post('/auth/verify-signup-otp', data: {
+      final response = await dio.post('/user-signup/verify', data: {
         'email': email,
         'otp': otp,
       });
       
-      if (response.data['success'] == true) {
-        return response.data['data'];
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return response.data;
       } else {
         throw Exception(response.data['message'] ?? 'Failed to verify OTP');
       }
